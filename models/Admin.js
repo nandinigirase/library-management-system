@@ -25,6 +25,14 @@ const adminSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Password is required']
     },
+    resetPasswordToken: {
+        type: String,
+        select: false
+    },
+    resetPasswordExpires: {
+        type: Date,
+        select: false
+    },
     role: {
         type: String,
         enum: ['Chief Librarian', 'Assistant Librarian', 'System Administrator'],
@@ -46,11 +54,15 @@ const adminSchema = new mongoose.Schema({
     timestamps: true
 });
 
+adminSchema.statics.hashPassword = async function (password) {
+    const salt = await bcrypt.genSalt(10);
+    return bcrypt.hash(password, salt);
+};
+
 // Hash password before saving
 adminSchema.pre('save', async function () {
     if (!this.isModified('password')) return;
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
+    this.password = await this.constructor.hashPassword(this.password);
 });
 
 // Compare password method
