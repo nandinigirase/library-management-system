@@ -5,8 +5,12 @@ const session = require('express-session');
 const flash = require('connect-flash');
 const methodOverride = require('method-override');
 const morgan = require('morgan');
+const dns = require("dns");
+
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const connectDB = require('./config/db');
+
 const seedDatabase = require('./seed/seedData');
 const { setGlobalLocals } = require('./middleware/auth');
 
